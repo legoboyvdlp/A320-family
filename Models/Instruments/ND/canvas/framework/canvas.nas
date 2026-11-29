@@ -4,7 +4,7 @@
 
 # Copyright (c) 2026 Josh Davidson (Octal450)
 
-var assert_m = canvas.assert_m;
+var assert_m = canvas.MapStructure.assertMember;
 
 # --------------------------------
 # From FGDATA/Nasal/canvas/api.nas
@@ -163,7 +163,7 @@ canvas.Symbol.callback = func(name, args...){
 
 # DotSym
 
-canvas.DotSym.update = func() {
+canvas.DotSymbol.update = func() {
     if (me.controller != nil) {
         if (!me.controller.update(me, me.model)) return;
         elsif (!me.controller.isVisible(me.model)) {
@@ -174,7 +174,7 @@ canvas.DotSym.update = func() {
         me.element.show();
     me.draw();
     if(me.getOption("disable_position", 0)) return; # << CHECK FOR OPTION "disable_position"
-    var pos = me.controller.getpos(me.model);
+    var pos = me.controller.getPos(me.model);
     if (size(pos) == 2)
         pos~=[nil]; # fall through
     if (size(pos) == 3)
@@ -216,8 +216,8 @@ canvas.SVGSymbol.draw = func{
 
 canvas.SymbolLayer._new = func(m, style, controller, options) {
     # print("SymbolLayer setup options:", m.options!=nil);
-    m.style = default_hash(style, m.df_style);
-    m.options = default_hash(options, m.df_options);
+    m.style = canvas.MapStructure.applyDefaultHash(style, m.df_style);
+    m.options = canvas.MapStructure.applyDefaultHash(options, m.df_options);
 
     if (controller == nil)
         controller = m.df_controller;
@@ -293,7 +293,7 @@ canvas.LineSymbol.draw = func() {
 	}
 	foreach (var m; path) {
 		if(size(keys(m)) >= 2){
-			var (lat,lon) = me.controller.getpos(m);
+			var (lat,lon) = me.controller.getPos(m);
 			append(coords,"N"~lat);
 			append(coords,"E"~lon);
 			append(cmds,cmd); 

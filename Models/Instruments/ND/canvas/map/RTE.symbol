@@ -4,7 +4,7 @@
 var name = 'RTE';
 var parents = [LineSymbol];
 var __self__ = caller(0)[0];
-LineSymbol.makeinstance( name, __self__ );
+LineSymbol.makeInstance( name, __self__ );
 
 SymbolLayer.get(name).df_style = { # style to use by default
 	line_width: 5,

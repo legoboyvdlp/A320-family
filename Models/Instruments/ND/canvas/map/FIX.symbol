@@ -3,7 +3,7 @@
 var name = 'FIX';
 var parents = [DotSym];
 var __self__ = caller(0)[0];
-DotSym.makeinstance( name, __self__ );
+canvas.DotSymbol.makeInstance( name, __self__ );
 
 SymbolLayer.get(name).df_style = {
 	line_width: 3,
