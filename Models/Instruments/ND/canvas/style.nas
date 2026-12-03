@@ -446,6 +446,9 @@ canvas.NDStyles["Airbus"] = {
 		}, # end of runway layer
 		{ 
 			name:"HOLD", 
+			# FIXME - is this disabled for good?
+			# has to be skipped on start if no /flight-management/holds doesn't exist
+			disabled:1,
 			isMapStructure: 1,
 			always_update: 1,
 			update_on:["toggle_range","toggle_display_mode","toggle_wpt_idx"],

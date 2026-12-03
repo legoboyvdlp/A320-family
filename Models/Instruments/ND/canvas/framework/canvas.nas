@@ -193,17 +193,14 @@ canvas.SVGSymbol.init = func() {
     var opt_path = me.getStyle("svg_path");
     if(opt_path != nil)
         me.svg_path = opt_path;
-    if (!me.cacheable) {
-        if(me.svg_path != nil and me.svg_path != "")
-            canvas.parsesvg(me.element, me.svg_path);
-        # hack:
-        if (var scale = me.layer.style["scale_factor"])
-            me.element.setScale(scale);
-        if ((var transl = me.layer.style["translate"]) != nil)
-            me.element.setTranslation(transl);
-    } else {
-        __die("cacheable not implemented yet!");
-    }
+    # cacheable removed
+    if(me.svg_path != nil and me.svg_path != "")
+        canvas.parsesvg(me.element, me.svg_path);
+    # hack:
+    if (var scale = me.layer.style["scale_factor"])
+        me.element.setScale(scale);
+    if ((var transl = me.layer.style["translate"]) != nil)
+        me.element.setTranslation(transl);
     me.callback("init_after");
     me.draw();
 };
