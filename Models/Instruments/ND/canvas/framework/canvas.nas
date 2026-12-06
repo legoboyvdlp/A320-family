@@ -186,29 +186,6 @@ canvas.DotSymbol.update = func() {
         me.element.setRotation(rotation);
 };
 
-# SVGSymbol
-
-canvas.SVGSymbol.init = func() {
-    me.callback("init_before");
-    var opt_path = me.getStyle("svg_path");
-    if(opt_path != nil)
-        me.svg_path = opt_path;
-    # cacheable removed
-    if(me.svg_path != nil and me.svg_path != "")
-        canvas.parsesvg(me.element, me.svg_path);
-    # hack:
-    if (var scale = me.layer.style["scale_factor"])
-        me.element.setScale(scale);
-    if ((var transl = me.layer.style["translate"]) != nil)
-        me.element.setTranslation(transl);
-    me.callback("init_after");
-    me.draw();
-};
-
-canvas.SVGSymbol.draw = func{
-    me.callback("draw");
-};
-
 # SymbolLayer
 
 canvas.SymbolLayer._new = func(m, style, controller, options) {
