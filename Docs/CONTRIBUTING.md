@@ -3,6 +3,7 @@
 These examples will show the Guidelines for contributing. Please follow this at all times, or your contribution will not be merged.
 
 ## Basic Guidelines:
+- Use of AI/LLMs is strictly not allowed. Use your brain and write your own code!
 - Use Tabs to indent code
 - Use lowerCamelCase for naming Nasal variables/functions (someFunction)
 - Please document your code!
