@@ -3,7 +3,7 @@
 var name = 'APS';
 var parents = [SVGSymbol];
 var __self__ = caller(0)[0];
-DotSym.makeinstance( name, __self__ );
+canvas.DotSymbol.makeInstance( name, __self__ );
 
 var svg_path = "Nasal/canvas/map/Images/boeingAirplane.svg";
 var element_id = "airplane";

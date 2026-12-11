@@ -1,9 +1,9 @@
 # See: http://wiki.flightgear.org/MapStructure
 # Class things:
 var name = 'DEBUG';
-var parents = [canvas.DotSym];
+var parents = [canvas.DotSymbol];
 var __self__ = caller(0)[0];
-canvas.DotSym.makeinstance( name, __self__ );
+canvas.DotSymbol.makeInstance( name, __self__ );
 
 var element_type = "group";
 
