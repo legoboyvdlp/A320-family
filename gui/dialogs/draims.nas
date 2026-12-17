@@ -125,8 +125,8 @@ var draimsDialogClass = {
 		me._elements["HF2Transmit"].addEventListener("click", func() {acp.transmitButton("hf2", me._instance);});
 		me._elements["TEL1Transmit"].addEventListener("click", func() {acp.transmitButton("tel1", me._instance);});
 		me._elements["TEL2Transmit"].addEventListener("click", func() {acp.transmitButton("tel2", me._instance);});
-		me._elements["INTTransmit"].addEventListener("click", func() {acp.transmitButton("int", me._instance);});
-		me._elements["CABTransmit"].addEventListener("click", func() {acp.transmitButton("cab", me._instance);});
+		me._elements["INTTransmit"].addEventListener("click", func() {acp.transmitButton("mech", me._instance);});
+		me._elements["CABTransmit"].addEventListener("click", func() {acp.transmitButton("att", me._instance);});
 
 		# Arrow Buttons
 		me._elements["UpArrow"].addEventListener("click", func() {draims.arrowButton("u", me._instance);});
@@ -139,6 +139,9 @@ var draimsDialogClass = {
 		me._elements["Page_ATC"].addEventListener("click", func() {draims.menuButton("atc", me._instance);});
 		me._elements["Page_Menu"].addEventListener("click", func() {draims.menuButton("menu", me._instance);});
 		me._elements["Page_NAV"].addEventListener("click", func() {draims.menuButton("nav", me._instance);});
+
+		# TODO do this here till we have proper implementation
+		me._elements["PATransmitLight"].setColor(colors["transmitOff"]);
 
 		me._timerf();
 		me._timer.start();
@@ -218,12 +221,12 @@ var draimsDialogClass = {
 			me._elements["PAKnob"].setColorFill(colors["volOff"]);
 		}
 
-		if (on and acp.ACP[me._instance].transmitChannel.getValue() == "int") {
+		if (on and acp.ACP[me._instance].transmitChannel.getValue() == "mech") {
 			me._elements["INTTransmitLight"].setColor(colors["transmitOn"]);
 		} else {
 			me._elements["INTTransmitLight"].setColor(colors["transmitOff"]);
 		}
-		if (on and acp.ACP[me._instance].transmitChannel.getValue() == "cab") {
+		if (on and acp.ACP[me._instance].transmitChannel.getValue() == "att") {
 			me._elements["CABTransmitLight"].setColor(colors["transmitOn"]);
 		} else {
 			me._elements["CABTransmitLight"].setColor(colors["transmitOff"]);
