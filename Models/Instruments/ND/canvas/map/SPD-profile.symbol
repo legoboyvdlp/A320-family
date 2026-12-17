@@ -3,7 +3,7 @@
 var name = 'SPD-profile';
 var parents = [canvas.SVGSymbol];
 var __self__ = caller(0)[0];
-canvas.DotSym.makeinstance( name, __self__ );
+canvas.DotSymbol.makeInstance( name, __self__ );
  
 #canvas.SymbolLayer.get(name).df_style = {
 #    radius: 13,

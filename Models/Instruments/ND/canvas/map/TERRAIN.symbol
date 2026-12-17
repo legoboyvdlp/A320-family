@@ -12,7 +12,7 @@
 var name = 'TERRAIN';
 var parents = [DotSym];
 var __self__ = caller(0)[0];
-DotSym.makeinstance( name, __self__ );
+canvas.DotSymbol.makeInstance( name, __self__ );
 
 var element_type = "group";
 

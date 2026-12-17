@@ -1,5 +1,5 @@
 # See: http://wiki.flightgear.org/MapStructure
-DotSym.makeinstance('NDB', {
+canvas.DotSymbol.makeInstance('NDB', {
 	parents: [SVGSymbol],
 	svg_path: "/gui/dialogs/images/ndb_symbol.svg",
 	#cacheable: 1,

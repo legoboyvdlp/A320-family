@@ -3,7 +3,7 @@
 var name = 'ALT-profile';
 var parents = [DotSym];
 var __self__ = caller(0)[0];
-DotSym.makeinstance( name, __self__ );
+canvas.DotSymbol.makeInstance( name, __self__ );
 
 SymbolLayer.get(name).df_style = {
 	radius: 13,
