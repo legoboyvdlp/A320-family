@@ -191,8 +191,8 @@ canvas.NDStyles["Airbus"] = {
 			},
 			style: {
 				default_color: [1,1,1],
-				armed_color: [0.06,0.55,1],
-				managed_color: [0.68, 0, 0.38]
+				armed_color: [0.0901, 0.6039, 0.7176],
+				managed_color: [0.6902, 0.3333, 0.7541]
 			},
 			options: {
 				# You can overwrite these with different nodes, before creating the ND	
