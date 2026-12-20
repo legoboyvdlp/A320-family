@@ -1,4 +1,4 @@
-# A320-family - Development on hold
+# A320-family
 
 A very advanced simulation of the Airbus A320 Family for FlightGear.
 
