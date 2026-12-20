@@ -1,6 +1,4 @@
-# A320-family - Development on hold
-
-Main development is on hold awaiting refactoring. However, this is the newest version and still receives fixes and minor improvements.
+# A320-family
 
 A very advanced simulation of the Airbus A320 Family for FlightGear.
 
