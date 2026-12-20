@@ -971,12 +971,12 @@ var ManagedSPD = maketimer(0.25, func {
 			
 			mng_alt_spd = math.round(FMGCNodes.mngSpdAlt.getValue(), 1);
 			mng_alt_mach = math.round(FMGCNodes.mngMachAlt.getValue(), 0.001);
-			
+			var adjustmentClampedPositive = math.max(0, adjustment);
 			# Phase: 0 is Preflight 1 is Takeoff 2 is Climb 3 is Cruise 4 is Descent 5 is Decel/Approach 6 is Go Around 7 is Done
 			if (pts.Instrumentation.AirspeedIndicator.indicatedMach.getValue() > mng_alt_mach and (FMGCInternal.phase == 2 or FMGCInternal.phase == 3)) {
 				FMGCInternal.machSwitchover = 1;
 			#minus adjustment is to counter managed descent ECON range, does not affect open descent
-			} elsif ((pts.Instrumentation.AirspeedIndicator.indicatedSpdKt.getValue() - adjustment > mng_alt_spd) and (FMGCInternal.phase == 4 or FMGCInternal.phase == 5)) {
+			} elsif ((pts.Instrumentation.AirspeedIndicator.indicatedSpdKt.getValue() - adjustmentClampedPositive > mng_alt_spd) and (FMGCInternal.phase == 4 or FMGCInternal.phase == 5)) {
 				FMGCInternal.machSwitchover = 0;
 			}
 			
