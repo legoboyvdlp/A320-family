@@ -205,11 +205,12 @@ canvas.NDStyles["Airbus"] = {
 				#	/autopilot/route-manager/vnav/td/
 				# Each node should have the latitude-deg and longitude-deg properties.
 				# Available nodes are: 
-				#	td (top of descent)
 				#	ec (end of climb)
 				#	ed (end of descent)
 				#	sc (start of climb)
 				#	sd (start of descent)
+				#	ip (intercept point)
+				#	spd_chng (speed change)
 				# If ec and ed are altitude constraints, their node should have the 
 				# boolean "alt-cstr" property set to 1.
 				vnav_node: "/autopilot/route-manager/vnav/", 
@@ -615,7 +616,7 @@ canvas.NDStyles["Airbus"] = {
 			style: {
 				# managed_color: decelaration symbol color when the aircraft flies in managed speed mode
 				# selected_color: decelaration symbol color when the aircraft flies in selected speed mode
-				managed_color: [0.68, 0, 0.38],
+				managed_color: [0.6902, 0.3333, 0.7541],
 				selected_color: [1,1,1]
 			}
 		},

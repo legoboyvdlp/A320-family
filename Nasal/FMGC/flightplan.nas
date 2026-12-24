@@ -1143,7 +1143,7 @@ var flightPlanController = {
 		var altCstr = info[0];
 		var distanceToCstr = info[1];
 		if (me.currentToWptIndex.getValue() > wptIndex) return;
-		if ((abs(fmgc.FMGCInternal.crzFt - Internal.alt.getValue()) <= 20 and (Text.vert.getValue() == "ALT HLD" or Text.vert.getValue() == "ALT CAP")) or fmgc.FMGCInternal.phase == 2) {
+		if ((abs(fmgc.FMGCInternal.crzFt - Internal.alt.getValue()) <= 20 and (Text.vert.getValue() == "ALT HLD" or Text.vert.getValue() == "ALT CAP")) or fmgc.FMGCInternal.phase <= 2) {
 			var distanceToDescend = math.max((fmgc.FMGCInternal.crzFt - altCstr)/descentCoeff,0);
 			if (distanceToCstr - distanceToDescend < 0) {
 				fmgc.Internal.decelerate.setBoolValue(1);
@@ -1162,6 +1162,7 @@ var flightPlanController = {
 		} else {
 			fmgc.Internal.decelerate.setBoolValue(0);
 			var endingWptIndex = info[4];
+			# print("ending wpt idx " ~ endingWptIndex);
 			for (var i = wptIndex; i < me.flightplans[2].getPlanSize(); i+= 1) {
 				var wp = me.flightplans[2].getWP(i);
 				if (wp.alt_cstr != 0 and wp.alt_cstr != nil) {
