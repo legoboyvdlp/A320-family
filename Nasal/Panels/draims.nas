@@ -59,7 +59,6 @@ var AMBER = [0.7333,0.3803,0.0000];
 var YELLOW = [0.9333,0.9333,0.0000];
 var MAGENTA = [0.6902,0.3333,0.7541];
 
-# TODO power on self test
 # TODO messages such as vhf1 reverted
 var draimsPanelClass = {
 	new: func(instance) {
@@ -130,9 +129,8 @@ var draimsPanelClass = {
 		m.testPage = m.canvas.createGroup();
 		canvas.parsesvg(m.testPage, "Aircraft/A320-family/Models/Instruments/DRAIMS/res/test.svg");
 		m.testPage.setSize(1024,624);
-		m.testPage.hide();
 
-		m.page = props.globals.getNode("/systems/draims/rmp[" ~ instance ~ "]/page", "test", "STRING", 1);
+		m.page = props.globals.initNode("/systems/draims/rmp[" ~ instance ~ "]/page", "test", "STRING", 1);
 		m.focus = {
 			vhf: props.globals.initNode("/systems/draims/rmp[" ~ instance ~ "]/focusVHF", "1", "STRING", 1),
 			hf: props.globals.initNode("/systems/draims/rmp[" ~ instance ~ "]/focusHF", "1", "STRING", 1),
@@ -142,6 +140,7 @@ var draimsPanelClass = {
 		m.audioNavSelected = props.globals.getNode("/systems/draims/rmp[" ~ instance ~ "]/audioNavSelected", 0, "INT", 1);
 		m.testing = props.globals.initNode("/systems/draims/rmp[" ~ instance ~ "]/testing", 0, "INT", 1);
 		m.testTimer = 0;
+		m.testResetTimer = 0;
 		m.lastPower = 0;
 		return m;
 	},
@@ -167,16 +166,21 @@ var draimsPanelClass = {
 			me.menuPage.hide();
 			me.lowerPage.hide();
 			me.testPage.hide();
-			me.lastPower = 0;
+			if (me.lastPower) {
+				me.lastPower = 0;
+				me.testResetTimer = pts.Sim.Time.elapsedSec.getValue();
+			}
 			return;
 		}
 		# RMP just got turned on
 		if (me.lastPower == 0) {
-			me.testPage.show();
-			me.testTimer = pts.Sim.Time.elapsedSec.getValue();
-			me.testing.setValue(1);
+			if (me.testResetTimer + 1 < pts.Sim.Time.elapsedSec.getValue()) {
+				me.testPage.show();
+				me.testTimer = pts.Sim.Time.elapsedSec.getValue();
+				me.testing.setValue(1);
+				me.page.setValue("test");
+			}
 			me.lastPower = 1;
-			me.page.setValue("test");
 		}
 		if (me.testing.getValue()) {
 			if (me.testTimer + 15 < pts.Sim.Time.elapsedSec.getValue())
@@ -184,11 +188,7 @@ var draimsPanelClass = {
 				me.testing.setValue(0);
 				me.switchPage("vhf");
 			} else {
-# TODO this breaks cause fg bug
-#				settimer(draimsPanel[me.instance].updatePage, 1);
-# TODO so for now we also let it pass in this case, remove when fixed in fg
-me.testing.setValue(0);
-me.switchPage("vhf");
+				settimer(func() {me.updatePage();}, 1);
 			}
 		}
 		page = me.page.getValue();
@@ -940,8 +940,8 @@ me.switchPage("vhf");
 		}
 	},
 	menuButton: func(btn) {
-		# No need if RMP is off/no power
-		if (!me.on.getValue()) {
+		# No need if RMP is off/no power or if we're still in self test
+		if (!me.on.getValue() or me.testing.getValue()) {
 			return;
 		}
 		me.switchPage(btn);
