@@ -4,7 +4,7 @@
 
 # Copyright (c) 2026 Josh Davidson (Octal450)
 
-var assert_m = canvas.assert_m;
+var assert_m = canvas.MapStructure.assertMember;
 
 # --------------------------------
 # From FGDATA/Nasal/canvas/api.nas
@@ -163,7 +163,7 @@ canvas.Symbol.callback = func(name, args...){
 
 # DotSym
 
-canvas.DotSym.update = func() {
+canvas.DotSymbol.update = func() {
     if (me.controller != nil) {
         if (!me.controller.update(me, me.model)) return;
         elsif (!me.controller.isVisible(me.model)) {
@@ -174,7 +174,7 @@ canvas.DotSym.update = func() {
         me.element.show();
     me.draw();
     if(me.getOption("disable_position", 0)) return; # << CHECK FOR OPTION "disable_position"
-    var pos = me.controller.getpos(me.model);
+    var pos = me.controller.getPos(me.model);
     if (size(pos) == 2)
         pos~=[nil]; # fall through
     if (size(pos) == 3)
@@ -186,38 +186,12 @@ canvas.DotSym.update = func() {
         me.element.setRotation(rotation);
 };
 
-# SVGSymbol
-
-canvas.SVGSymbol.init = func() {
-    me.callback("init_before");
-    var opt_path = me.getStyle("svg_path");
-    if(opt_path != nil)
-        me.svg_path = opt_path;
-    if (!me.cacheable) {
-        if(me.svg_path != nil and me.svg_path != "")
-            canvas.parsesvg(me.element, me.svg_path);
-        # hack:
-        if (var scale = me.layer.style["scale_factor"])
-            me.element.setScale(scale);
-        if ((var transl = me.layer.style["translate"]) != nil)
-            me.element.setTranslation(transl);
-    } else {
-        __die("cacheable not implemented yet!");
-    }
-    me.callback("init_after");
-    me.draw();
-};
-
-canvas.SVGSymbol.draw = func{
-    me.callback("draw");
-};
-
 # SymbolLayer
 
 canvas.SymbolLayer._new = func(m, style, controller, options) {
     # print("SymbolLayer setup options:", m.options!=nil);
-    m.style = default_hash(style, m.df_style);
-    m.options = default_hash(options, m.df_options);
+    m.style = canvas.MapStructure.applyDefaultHash(style, m.df_style);
+    m.options = canvas.MapStructure.applyDefaultHash(options, m.df_options);
 
     if (controller == nil)
         controller = m.df_controller;
@@ -293,7 +267,7 @@ canvas.LineSymbol.draw = func() {
 	}
 	foreach (var m; path) {
 		if(size(keys(m)) >= 2){
-			var (lat,lon) = me.controller.getpos(m);
+			var (lat,lon) = me.controller.getPos(m);
 			append(coords,"N"~lat);
 			append(coords,"E"~lon);
 			append(cmds,cmd); 

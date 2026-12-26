@@ -10,7 +10,8 @@ var isActive = func(model) LayerController.a_instance.isActive(model);
 var query_range = func()
 	die(name~".scontroller.query_range /MUST/ be provided by implementation");
 
-var getpos = func(model){
+# TODO is this broken too or redundant with?
+var getPos = func(model){
 	[model.lat, model.lon];
 }
 

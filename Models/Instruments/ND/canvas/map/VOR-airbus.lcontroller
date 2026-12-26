@@ -40,7 +40,7 @@ var new = func(layer) {
 	return m;
 };
 var del = func() {
-	logprint(_MP_dbg_lvl, name,".lcontroller.del()");
+	logprint(canvas.MapStructure.LOG_LEVEL, name,".lcontroller.del()");
 	foreach (var l; me.listeners)
 	removelistener(l);
 };

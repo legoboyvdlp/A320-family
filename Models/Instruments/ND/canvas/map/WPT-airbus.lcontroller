@@ -21,8 +21,8 @@ canvas.SymbolLayer.add(name, {
 			.setColor(1,1,1)
 			.setScale(1);
 		},
-		vor_symbol: 'Nasal/canvas/map/Airbus/Images/airbus_vor.svg',
-		airport_symbol: 'Nasal/canvas/map/Airbus/Images/airbus_airport.svg',
+		vor_symbol: 'gui/images/map/airbus/airbus_vor.svg',
+		airport_symbol: 'gui/images/map/airbus/airbus_airport.svg',
 		ndb_symbol: func(group){
 			group.createChild('path')
 			.moveTo(-15,15)

@@ -6,9 +6,9 @@
 
 # Override FGDATA/Nasal/canvas/map/navdisplay.mfd
 
-var default_hash = canvas.default_hash;
-var _MP_dbg_lvl = canvas._MP_dbg_lvl;
-var assert_m = canvas.assert_m;
+var default_hash = canvas.MapStructure.applyDefaultHash;
+var _MP_dbg_lvl = canvas.MapStructure.LOG_LEVEL;
+var assert_m = canvas.MapStructure.assertMember;
 
 var wxr_live_tree = "/instrumentation/wxr";
 var adirs_3 = props.globals.getNode("/instrumentation/efis[0]/nd/ir-3", 1);
