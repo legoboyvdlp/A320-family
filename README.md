@@ -13,9 +13,9 @@ You can find a Checklist to download and print [here](https://raw.githubusercont
 ## Navdata
 It is highly reccomended to purchase a NAVIGRAPH subscription and download their level d FMSDATA / waypoint / navaid data! If you do not wish to do that, there is older data linked below. But it won't have most of the newer procedures, and is only for a limited number of airports, as naturally it is not possible to distribute commercial data. If runway numbering changed, it is quite possible that it will not work due to FlightGear limitations in the routing code.
 
-### Installation via 'FMS Data Manager'
+### Installation via Navigraph 'FMS Data Manager'
 
-Create a folder FMSDATA, and add it to your additional scenery folders, at the top of the list. Start Navigraph 'FMS Data Manager' and add a new mapping, select 'FlightGear' as addon and point it towards the folder FMSDATA. Update. 
+Create a folder FMSDATA, and add it to your additional scenery folders, at the top of the list. Start Navigraph ['FMS Data Manager'](https://navigraph.com/downloads) and add a new mapping, select 'FlightGear' as addon and point it towards the folder FMSDATA. Update. 
 NOTE for Linux users running 'FMS Data Manager' under WINE, you may have to select a manual override of the "zlib1"-library in winecfg, or the Data Manager won't install the files.
 
 ### Legacy installation
