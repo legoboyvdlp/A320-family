@@ -392,7 +392,7 @@ canvas.NDStyles["Airbus"] = {
 					.lineTo(15,15)
 					.close()
 					.setStrokeLineWidth(3)
-					.setColor(0.69,0,0.39)
+					.setColor(0.6902, 0.3333, 0.7541)
 					.setScale(1,1);
 				},
 				draw_callback: func{
@@ -545,7 +545,7 @@ canvas.NDStyles["Airbus"] = {
 				wp_color: [0.4,0.7,0.4],
 				current_wp_color: [1,1,1],
 				constraint_color: [1,1,1],
-				active_constraint_color: [0.69,0,0.39],
+				active_constraint_color: [0.6902, 0.3333, 0.7541],
 				missed_constraint_color: [1,0.57,0.14]
 			},
 			predicate: func(nd, layer) {
@@ -582,7 +582,7 @@ canvas.NDStyles["Airbus"] = {
 				}
 			},
 			style: {
-				color: [0.69,0,0.39]
+				color: [0.6902, 0.3333, 0.7541]
 			},
 			options: {
 				spd_node: "/autopilot/route-manager/spd/",
@@ -781,7 +781,7 @@ canvas.NDStyles["Airbus"] = {
 					var path = nd.get_nav_path(type, 0);
 					nd.symbols.ilsFreq.setText(getprop(path~ "frequencies/selected-mhz-fmt"));
 					if(is_ils)
-						nd.symbols.ilsFreq.setColor(0.69,0,0.39);
+						nd.symbols.ilsFreq.setColor(0.6902, 0.3333, 0.7541);
 					else
 						nd.symbols.ilsFreq.setColor(1,1,1);
 				},
@@ -1309,7 +1309,7 @@ canvas.NDStyles["Airbus"] = {
 					var path = nd.get_nav_path(type, 0);
 					nd.symbols.dme.setText(getprop(path~ "nav-id"));
 					if(is_ils)
-						nd.symbols.dme.setColor(0.69,0,0.39);
+						nd.symbols.dme.setColor(0.6902, 0.3333, 0.7541);
 					else
 						nd.symbols.dme.setColor(1,1,1);
 				},
