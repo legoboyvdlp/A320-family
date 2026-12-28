@@ -191,8 +191,8 @@ canvas.NDStyles["Airbus"] = {
 			},
 			style: {
 				default_color: [1,1,1],
-				armed_color: [0.06,0.55,1],
-				managed_color: [0.68, 0, 0.38]
+				armed_color: [0.0901, 0.6039, 0.7176],
+				managed_color: [0.6902, 0.3333, 0.7541]
 			},
 			options: {
 				# You can overwrite these with different nodes, before creating the ND	
@@ -205,21 +205,23 @@ canvas.NDStyles["Airbus"] = {
 				#	/autopilot/route-manager/vnav/td/
 				# Each node should have the latitude-deg and longitude-deg properties.
 				# Available nodes are: 
-				#	td (top of descent)
 				#	ec (end of climb)
 				#	ed (end of descent)
 				#	sc (start of climb)
 				#	sd (start of descent)
+				#	ip (intercept point)
+				#	spd_chng (speed change)
 				# If ec and ed are altitude constraints, their node should have the 
 				# boolean "alt-cstr" property set to 1.
 				vnav_node: "/autopilot/route-manager/vnav/", 
-				types: ["ec","ed","sc","sd","td"],
+				types: ["ec","ed","sc","sd","ip","spd_chng"],
 				svg_path: {
 					ec: get_local_path("res/airbus_ec.svg"),
 					ed: get_local_path("res/airbus_ed.svg"),
 					sc: get_local_path("res/airbus_sc.svg"),
 					sd: get_local_path("res/airbus_sd.svg"),
-					td: get_local_path("res/airbus_td.svg")
+					ip: get_local_path("res/airbus_ip.svg"),
+					spd_chng: get_local_path("res/airbus_spd_chng.svg")
 				},
 				listen: [
 					"fplan_active",
@@ -245,20 +247,20 @@ canvas.NDStyles["Airbus"] = {
 						} else {
 							grp.setColor(me.getStyle("armed_color"));
 						}
-					} elsif(name == "td" or name == "sd" or name == "sc"){
-						if (me.model.getValue("vnav-armed") and name != "td") {
+					} elsif(name == "sd" or name == "sc" or name == "ip"){
+						if (me.model.getValue("vnav-armed")) {
 							grp.setColor(me.getStyle("armed_color"));
 						} else {
 							grp.setColor(me.getStyle("default_color"));
 						}
+					} elsif (name == "spd_chng") {
+						grp.setColor(me.getStyle("managed_color"));
 					}
 				},
 				init_after_callback: func{
 					var name = me.model.getName();
-					if (name != "td" and name != "sd" and name != "sc") {
-						me.element.getElementById(name~"_symbol").setTranslation(-66,0);
-					} 
-				}
+				},
+				"z-index": 5,
 			}
 		},
 		{ 
@@ -390,7 +392,7 @@ canvas.NDStyles["Airbus"] = {
 					.lineTo(15,15)
 					.close()
 					.setStrokeLineWidth(3)
-					.setColor(0.69,0,0.39)
+					.setColor(0.6902, 0.3333, 0.7541)
 					.setScale(1,1);
 				},
 				draw_callback: func{
@@ -543,7 +545,7 @@ canvas.NDStyles["Airbus"] = {
 				wp_color: [0.4,0.7,0.4],
 				current_wp_color: [1,1,1],
 				constraint_color: [1,1,1],
-				active_constraint_color: [0.69,0,0.39],
+				active_constraint_color: [0.6902, 0.3333, 0.7541],
 				missed_constraint_color: [1,0.57,0.14]
 			},
 			predicate: func(nd, layer) {
@@ -580,7 +582,7 @@ canvas.NDStyles["Airbus"] = {
 				}
 			},
 			style: {
-				color: [0.69,0,0.39]
+				color: [0.6902, 0.3333, 0.7541]
 			},
 			options: {
 				spd_node: "/autopilot/route-manager/spd/",
@@ -614,7 +616,7 @@ canvas.NDStyles["Airbus"] = {
 			style: {
 				# managed_color: decelaration symbol color when the aircraft flies in managed speed mode
 				# selected_color: decelaration symbol color when the aircraft flies in selected speed mode
-				managed_color: [0.68, 0, 0.38],
+				managed_color: [0.6902, 0.3333, 0.7541],
 				selected_color: [1,1,1]
 			}
 		},
@@ -779,7 +781,7 @@ canvas.NDStyles["Airbus"] = {
 					var path = nd.get_nav_path(type, 0);
 					nd.symbols.ilsFreq.setText(getprop(path~ "frequencies/selected-mhz-fmt"));
 					if(is_ils)
-						nd.symbols.ilsFreq.setColor(0.69,0,0.39);
+						nd.symbols.ilsFreq.setColor(0.6902, 0.3333, 0.7541);
 					else
 						nd.symbols.ilsFreq.setColor(1,1,1);
 				},
@@ -1307,7 +1309,7 @@ canvas.NDStyles["Airbus"] = {
 					var path = nd.get_nav_path(type, 0);
 					nd.symbols.dme.setText(getprop(path~ "nav-id"));
 					if(is_ils)
-						nd.symbols.dme.setColor(0.69,0,0.39);
+						nd.symbols.dme.setColor(0.6902, 0.3333, 0.7541);
 					else
 						nd.symbols.dme.setColor(1,1,1);
 				},
