@@ -123,8 +123,70 @@ var flightPlanController = {
 		me.destroyTemporaryFlightPlan(3, 1);
 	},
 	
+	# pretty-prints flightplan data and waypoints; never called here,
+	# so trigger for debugging with setlistener callbacks you define
+	# in your ~/.fgfs/Nasal/debug.nas, for example:
+	# setlistener("/autopilot/route-manager/active", func(n) {
+	#   fmgc.flightPlanController.dumpFlightPlans();
+	# }, 1, 0);
+	dumpFlightPlans: func() {
+		# do for each flightplan (0 and 1 are TMPY plans, 2 is
+		# the active plan, 3 is from Simbrief)
+		for (var n = 0; n <= 3; n+= 1) {
+			if (me.flightplans[n] == nil) {
+				continue;
+			}
+			fp = me.flightplans[n];
+
+			# print high-level flightplan properties
+			var dep = fp.departure != nil ? fp.departure.id : "NONE";
+			var dst = fp.destination != nil ? fp.destination.id : "NONE";
+			print(sprintf("=== FLIGHTPLAN[%d]: %s -> %s (PlanSize: %d, Current WP: %d) ===",
+				n, dep, dst, fp.getPlanSize(), fp.current));
+
+			# enumerate each waypoint in order
+			for (var i = 0; i < fp.getPlanSize(); i += 1) {
+				# header line
+				if (i == 0) {
+					print(sprintf("%-4s %-8s %-6s %-6s %-8s %-8s%-6s %5s %7s",
+						"", "id", "type", "role", "ovfy", "lat", "lon", "nm ", "hidden?"));
+				}
+				var wp = fp.getWP(i);
+				var active = (i == fp.current) ? "<-- ACTIVE" : "";
+
+				# get waypoint properties safely
+				var id   = wp.id != nil ? wp.id : "N/A";
+				var type = wp.wp_type != nil ? wp.wp_type : "nil";
+				var role = wp.wp_role != nil ? wp.wp_role : "-";
+				var fly  = wp.fly_type != nil ? wp.fly_type : "-";
+				var hide = wp.hidden != nil ? (wp.hidden ? "hide" : "show") : "nil";
+				var dist = courseAndDistance(wp, fp.getWP(i - 1)) != nil ?
+					courseAndDistance(wp, fp.getWP(i - 1))[1] : 0;
+
+				print(sprintf("[%02d] %-8.8s %-6.6s %-6.6s %-6.6s %7.3f%8.3f %5.1f %s %s",
+					i, id, type, role, fly, wp.lat, wp.lon, dist, hide, active));
+			}
+		}
+	},
+
 	destroyTemporaryFlightPlan: func(n, a) { # a = 1 activate, a = 0 erase, s = 0 don't call flightplan changed
+		var dirToIndex = me.DirToIndex[n]; # needed by the T-P refresh below
+
 		if (a == 1) {
+			# T-P froze when the wpt was selected, refresh it to where we
+			# are now so the leg doesn't start miles behind us
+			if (dirToIndex != nil) {
+				var tpIndex = dirToIndex - 1;
+				if (tpIndex >= 0) {
+					var tpWp = me.flightplans[n].getWP(tpIndex);
+					if (tpWp != nil and tpWp.id == "T-P") {
+						me.flightplans[n].deleteWP(tpIndex);
+						fmgc.windController.deleteWind(n, tpIndex);
+						me.insertTP(n, tpIndex);
+					}
+				}
+			}
+
 			flightPlanTimer.stop();
 			me.resetFlightplan(2);
 			me.flightplans[2] = me.flightplans[n].clone();
@@ -173,14 +235,15 @@ var flightPlanController = {
 		if (canvas_mcdu.myDirTo[n] != nil) {
 			canvas_mcdu.myDirTo[n].updateTmpy();
 		}
-		if (me.DirToIndex != nil) {
-			me.currentToWptIndex.setValue(me.DirToIndex);
-			me.DirToIndex = nil;
-		}
-		
+		me.DirToIndex[n] = nil; # so it can't leak into a later revision
+
 		fmgc.windController.destroyTemporaryWinds(n, a);
-		
-		if (FPLN.currentWP.getValue() != me.oldCurrentWp) {
+
+		if (dirToIndex != nil and a == 1) {
+			# a dir to was inserted, so T-P has to end up as the FROM wpt
+			# restoring the old index would make the AP fly back to it
+			me.currentToWptIndex.setValue(dirToIndex);
+		} elsif (FPLN.currentWP.getValue() != me.oldCurrentWp) {
 			FPLN.currentWP.setValue(me.oldCurrentWp);
 		}
 		
@@ -390,28 +453,69 @@ var flightPlanController = {
 	# In either case, we delete the current FROM waypoint, index 0, and call flightPlanChanged to recalculate
 	# We attempt to get the distance from the aircraft current position to the chosen waypoint and update mcdu with it
 	
-	DirToIndex: nil,
+	DirToIndex: [nil, nil, nil, nil], # dir to target wpt index, per flightplan
 	directTo: func(waypointGhost, plan) {
-		if (me.flightplans[plan].indexOfWP(waypointGhost) == -1) {
-			me.insertTP(plan, me.currentToWptIndex.getValue());
-			
+		var fp = me.flightplans[plan];
+		var indexWP = fp.indexOfWP(waypointGhost);
+
+		# the leg being replaced starts at a pending dir to target, else
+		# at the current TO wpt
+		var cw = me.DirToIndex[plan] != nil ? me.DirToIndex[plan] : me.currentToWptIndex.getValue();
+
+		# T-Ps are dir to leftovers and only the fresh one should exist,
+		# so sweep them all first, high to low so nothing shifts under the loop
+		var shift = 0;
+		for (var i = fp.getPlanSize() - 1; i >= 0; i -= 1) {
+			var wp = fp.getWP(i);
+			if (wp != nil and wp.id == "T-P") {
+				if (me.deleteWP(i, plan, 1) == 2) {
+					if (i < cw) {
+						shift += 1;
+					}
+					if (indexWP != -1 and i < indexWP) {
+						indexWP -= 1;
+					}
+				}
+			}
+		}
+		cw -= shift;
+
+		if (indexWP == -1 or indexWP < cw) {
+			# not in the remaining plan, or already passed: either way it
+			# comes in fresh from a T-P, with a discontinuity ahead of the
+			# unflown plan
+			if (indexWP != -1) {
+				# drop the stale copy so it can't be found ahead of the fresh one
+				if (me.deleteWP(indexWP, plan, 1) == 2) {
+					cw -= 1;
+				}
+			}
+			me.insertTP(plan, cw);
+
 			# use createWP here as createWPFrom doesn't accept waypoints
 			# createWPFrom worked before... but be sure!
-			me.flightplans[plan].insertWP(createWP(waypointGhost, waypointGhost.id), me.currentToWptIndex.getValue() + 1);
-			fmgc.windController.insertWind(plan, me.currentToWptIndex.getValue() + 1, 0, waypointGhost.id);
-			me.addDiscontinuity(me.currentToWptIndex.getValue() + 2, plan);
-			me.DirToIndex = me.currentToWptIndex.getValue() + 1;
+			fp.insertWP(createWP(waypointGhost, waypointGhost.id), cw + 1);
+			fmgc.windController.insertWind(plan, cw + 1, 0, waypointGhost.id);
+			me.addDiscontinuity(cw + 2, plan);
+			me.DirToIndex[plan] = cw + 1;
 		} else {
-			var indexWP = me.flightplans[plan].indexOfWP(waypointGhost);
+			# normal case, the target is ahead of us
 			me.insertTP(plan, indexWP);
-			me.deleteTillIndex(waypointGhost, me.currentToWptIndex.getValue(), plan, 1);
-			
-			indexWP = me.flightplans[plan].indexOfWP(waypointGhost);
+			me.deleteTillIndex(waypointGhost, cw, plan, 1);
+
+			indexWP = fp.indexOfWP(waypointGhost);
+			# clear a stale hidden flag so the ND still draws the wpt we fly to
+			fp.getWP(indexWP).hidden = 0;
 			me.hideTillIndex(indexWP - 2, plan);
-			me.DirToIndex = indexWP;
+			me.DirToIndex[plan] = indexWP;
 		}
 		var curAircraftPosDirTo = geo.aircraft_position();
-		canvas_mcdu.myDirTo[plan].updateDist(me.flightplans[plan].getWP(me.currentToWptIndex.getValue() + 1).courseAndDistanceFrom(curAircraftPosDirTo)[1]);
+		# currentToWptIndex still points into the active fpln, so take
+		# the dist from the dir to target instead
+		var distWP = fp.getWP(me.DirToIndex[plan]);
+		if (distWP != nil) {
+			canvas_mcdu.myDirTo[plan].updateDist(distWP.courseAndDistanceFrom(curAircraftPosDirTo)[1]);
+		}
 	},
 	
 	deleteWP: func(index, n, a = 0) { # a = 1, means adding a waypoint via deleting intermediate
